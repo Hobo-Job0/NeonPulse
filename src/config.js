@@ -1,5 +1,5 @@
 /**
- * NEONPULSE 2
+ * NEON PULSE
  * Central configuration — easy for students & Antigravity to remix live!
  */
 
@@ -132,7 +132,7 @@ export const HAND_COLORS = {
 export const TRACKING_DEFAULTS = {
   bridgeUrl: 'ws://127.0.0.1:8765',
   // Smoothing factor for webcam landmark interpolation (0..1, higher = snappier)
-  smoothing: 0.38,
+  smoothing: 0.48,
 };
 
 export const LANE_SPACING_CONFIG = {
@@ -178,13 +178,16 @@ export function getLaneLayout(laneSpacing = LANE_SPACING_CONFIG.default, laneCou
 }
 
 export const AIR_DRUM_DEFAULTS = {
-  // Downward vertical velocity (mm/s) required to trigger a drum strike
-  strikeVelocityMmSec: -240,
-  // Upward lift velocity (mm/s) or upward distance (mm) required to re-arm the hand
-  rearmVelocityMmSec: 75,
-  rearmLiftMm: 14,
+  // Gentle downward bounce velocity (virtual mm/s) tuned for 24-60 FPS RGB webcams
+  strikeVelocityMmSec: -135,
+  // Slight upward lift or pause re-arms the hand quickly
+  rearmVelocityMmSec: 45,
+  rearmLiftMm: 8,
   // Minimum time between consecutive strikes on the same hand (allows rapid beats without double-hits)
-  cooldownSec: 0.105,
+  cooldownSec: 0.11,
+  // Finger-tap / pinch / fist-pulse thresholds so players can tap beats facing the camera
+  pinchTriggerDelta: 0.24,
+  grabTriggerDelta: 0.22,
 };
 
 export const STEM_BALANCE_DEFAULTS = {

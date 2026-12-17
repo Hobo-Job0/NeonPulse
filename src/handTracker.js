@@ -393,37 +393,52 @@ export class HandTracker {
   }
 
   /**
-   * Air-Drum Strike detector (framerate-independent vertical velocity in mm/s)
-   * Fires once on a crisp downward chop, then requires a slight lift to re-arm.
+   * Webcam-friendly Air-Drum & Gesture-Tap detector:
+   * Fires on ANY natural rhythmic motion facing the webcam:
+   *   1. Gentle downward hand bounce/tap (120ms window handles 24-30 FPS webcams smoothly)
+   *   2. Quick pinch or fist-clench tap (keeps palm facing camera with zero edge-on dropout!)
+   *   3. Crossing downward through the hit-zone line
    */
   _recordVerticalSample(state, rawYmm, nowMs) {
     if (!Number.isFinite(rawYmm)) return;
     state.ySamples.push({ y: rawYmm, t: nowMs });
-    while (state.ySamples.length > 2 && nowMs - state.ySamples[0].t > 65) {
+    while (state.ySamples.length > 2 && nowMs - state.ySamples[0].t > 125) {
       state.ySamples.shift();
     }
     const oldest = state.ySamples[0];
     const spanSec = (nowMs - oldest.t) / 1000;
-    if (spanSec >= 0.02) {
+    if (spanSec >= 0.025) {
       state.vyMmPerSec = (rawYmm - oldest.y) / spanSec;
     }
 
+    const fireStrike = () => {
+      state._pendingStrike = true;
+      state.strikeArmed = false;
+      state.strikeCooldown = AIR_DRUM_DEFAULTS.cooldownSec;
+      state.strikeVisual = 1.0;
+      state.strikeLowestY = rawYmm;
+    };
+
     if (state.strikeArmed) {
-      if (state.strikeCooldown <= 0 && state.vyMmPerSec <= AIR_DRUM_DEFAULTS.strikeVelocityMmSec) {
-        state._pendingStrike = true;
-        state.strikeArmed = false;
-        state.strikeCooldown = AIR_DRUM_DEFAULTS.cooldownSec;
-        state.strikeVisual = 1.0;
-        state.strikeLowestY = rawYmm;
+      const downwardBounce = state.vyMmPerSec <= AIR_DRUM_DEFAULTS.strikeVelocityMmSec;
+      const pinchPulse = (state.pinch - (state._prevPinch ?? state.pinch)) >= AIR_DRUM_DEFAULTS.pinchTriggerDelta;
+      const grabPulse = (state.grab - (state._prevGrab ?? state.grab)) >= AIR_DRUM_DEFAULTS.grabTriggerDelta;
+
+      if (state.strikeCooldown <= 0 && (downwardBounce || pinchPulse || grabPulse)) {
+        fireStrike();
       }
     } else {
       state.strikeLowestY = Math.min(state.strikeLowestY, rawYmm);
       const liftedEnough = rawYmm - state.strikeLowestY >= AIR_DRUM_DEFAULTS.rearmLiftMm;
       const movingUp = state.vyMmPerSec >= AIR_DRUM_DEFAULTS.rearmVelocityMmSec;
-      if (liftedEnough || movingUp) {
+      const relaxedGesture = state.pinch < 0.45 && state.grab < 0.45 && Math.abs(state.vyMmPerSec) < 40;
+      if (liftedEnough || movingUp || (state.strikeCooldown <= 0 && relaxedGesture)) {
         state.strikeArmed = true;
       }
     }
+
+    state._prevPinch = state.pinch;
+    state._prevGrab = state.grab;
   }
 
   /**
@@ -532,8 +547,9 @@ export class HandTracker {
       state.lastSeenMs = now;
     }
 
+    // 360ms blur-coast window prevents hands from flickering out during fast webcam motion blur
     for (const slot of ALL_HAND_SLOTS) {
-      if (!seen.has(slot) && now - this.hands[slot].lastSeenMs > 180) {
+      if (!seen.has(slot) && now - this.hands[slot].lastSeenMs > 360) {
         this.hands[slot].active = false;
       }
     }

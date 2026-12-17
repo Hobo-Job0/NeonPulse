@@ -109,9 +109,10 @@ export class BrowserWebcamTracker {
         const opts = {
           runningMode: 'VIDEO',
           numHands: 4,
-          minHandDetectionConfidence: 0.6,
-          minHandPresenceConfidence: 0.55,
-          minTrackingConfidence: 0.55,
+          // Lowered confidence keeps hands locked on through fast taps, tilt & indoor webcam blur
+          minHandDetectionConfidence: 0.35,
+          minHandPresenceConfidence: 0.30,
+          minTrackingConfidence: 0.30,
         };
 
         try {

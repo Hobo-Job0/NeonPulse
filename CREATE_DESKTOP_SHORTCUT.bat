@@ -3,7 +3,7 @@ cd /d "%~dp0"
 powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ^
   "$root = (Resolve-Path '%~dp0').Path.TrimEnd('\'); " ^
   "$desktop = [Environment]::GetFolderPath('Desktop'); " ^
-  "$lnkPath = Join-Path $desktop 'NEONPULSE 2.lnk'; " ^
+  "$lnkPath = Join-Path $desktop 'NEON PULSE.lnk'; " ^
   "$ws = New-Object -ComObject WScript.Shell; " ^
   "$sc = $ws.CreateShortcut($lnkPath); " ^
   "$sc.TargetPath = 'powershell.exe'; " ^
@@ -11,7 +11,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ^
   "$sc.WorkingDirectory = $root; " ^
   "$sc.IconLocation = (Join-Path $root 'assets\neon_pulse.ico') + ',0'; " ^
   "$sc.WindowStyle = 7; " ^
-  "$sc.Description = 'Launch NEONPULSE 2'; " ^
+  "$sc.Description = 'Launch NEON PULSE'; " ^
   "$sc.Save(); " ^
   "Write-Host ('Desktop shortcut created at: ' + $lnkPath)"
 pause

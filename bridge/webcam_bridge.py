@@ -223,8 +223,8 @@ def start_webcam_thread(
             staticMode=False,
             maxHands=4,
             modelComplexity=1,
-            detectionCon=0.65,
-            minTrackCon=0.6,
+            detectionCon=0.45,
+            minTrackCon=0.4,
         )
 
         store.set_device(True, f"Webcam #{camera_index}", "CVZONE + MEDIAPIPE")
@@ -333,7 +333,7 @@ async def run_ws_server(store: SharedFrameStore, host: str, port: int, stop_even
             await asyncio.sleep(1.0 / 60.0)
 
     async with websockets.serve(handler, host, port, max_size=65536):
-        print(f"\n  ⚡ NEONPULSE 2 Webcam Bridge (MediaPipe + cvzone) listening on ws://{host}:{port}\n", flush=True)
+        print(f"\n  ⚡ NEON PULSE Webcam Bridge (MediaPipe + cvzone) listening on ws://{host}:{port}\n", flush=True)
         await broadcaster()
 
 

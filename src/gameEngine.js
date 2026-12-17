@@ -277,11 +277,13 @@ export class GameEngine {
 
     const lanes = this.getActiveLanes();
 
-    // Air-Drum Strike hit check: requires a deliberate downward chop in the lane (no hover/wipe cheese)
+    // Webcam & Air-Drum Hit Check:
+    // Triggers on a downward bounce/tap, pinch/fist pulse, OR a brisk swipe into the lane!
     for (const hand of activeHands) {
       if (hand.laneIndex < 0 || hand.laneIndex >= lanes.length) continue;
       const lane = hand.laneIndex;
-      if (hand.strikeTriggered) {
+      const enteredLane = !this.prevLaneHoverState[lane] && Math.abs(hand.velocityX) > 0.012;
+      if (hand.strikeTriggered || enteredLane) {
         this.laneFlash[lane] = Math.max(this.laneFlash[lane], 0.34);
         this._tryHitLane(lane, hand.slot || hand.side);
       }

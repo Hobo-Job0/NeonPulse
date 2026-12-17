@@ -325,7 +325,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`\n  ⚡ NEONPULSE 2 running at:`);
+  console.log(`\n  ⚡ NEON PULSE running at:`);
   console.log(`     http://localhost:${PORT}\n`);
   console.log(`  Saved custom songs folder: ${SONGS_DIR}`);
   console.log(`  Press Ctrl+C to stop.\n`);

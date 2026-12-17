@@ -1,10 +1,10 @@
 /**
- * NEONPULSE 2 Lightweight PWA Service Worker
+ * NEON PULSE Lightweight PWA Service Worker
  * Enables "Install App" in Chrome/Edge on GitHub Pages, Firebase Hosting, or Cloudflare Pages.
  * Uses a network-first strategy so code updates always appear immediately.
  */
 
-const CACHE_NAME = 'neonpulse2-v1';
+const CACHE_NAME = 'neonpulse-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

@@ -1,4 +1,4 @@
-# ⚡ NEONPULSE 2
+# ⚡ NEON PULSE
 
 A bright neon cyberpunk rhythm game for **10–16 year olds** powered by **any standard webcam** — playable right in Chrome/Edge with zero installs, or locally with **Python + MediaPipe + `cvzone` + OpenCV**!
 
@@ -45,7 +45,7 @@ python bridge/webcam_bridge.py --show-cam
 
 ## 📜 License & Remixing
 
-**NEONPULSE 2** is licensed under **[CC BY-NC-SA 4.0](LICENSE)** (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International):
+**NEON PULSE** is licensed under **[CC BY-NC-SA 4.0](LICENSE)** (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International):
 
 - **Play, learn, and remix freely** for personal, classroom, or educational use.
 - **Credit & link back** to this repository if you share a remix or modified version.
