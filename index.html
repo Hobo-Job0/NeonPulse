@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070614" />
+  <title>NEONPULSE 2</title>
+  <link rel="icon" type="image/x-icon" href="assets/neon_pulse.ico" />
+  <link rel="icon" type="image/png" href="assets/neon_pulse.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Fullscreen Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Subtle Cyberpunk Scanline & Vignette FX -->
+    <div class="cyber-scanlines" aria-hidden="true"></div>
+
+    <!-- Full-Width Top Edge Song Progress Meter -->
+    <div class="top-song-progress hidden" id="topSongProgress">
+      <div class="top-progress-bar">
+        <div class="top-progress-fill" id="songProgressFill"></div>
+      </div>
+      <div class="top-progress-meta">
+        <span id="nowPlayingTitle">NEON OVERDRIVE</span>
+        <span class="divider">//</span>
+        <span class="time-left" id="nowPlayingTime">0:00 LEFT</span>
+      </div>
+    </div>
+
+    <!-- Top HUD Bar (Slimmed during gameplay) -->
+    <header class="hud-top">
+      <div class="hud-brand">
+        <h1 class="brand-title">NEON<span>PULSE 2</span></h1>
+      </div>
+
+      <div class="hud-score-cluster hidden" id="scoreCluster">
+        <div class="hud-stat">
+          <span class="hud-label">SCORE</span>
+          <span class="hud-value" id="scoreValue">000000</span>
+        </div>
+        <div class="hud-stat combo-stat">
+          <span class="hud-label">COMBO</span>
+          <span class="hud-value neon-cyan" id="comboValue">0x</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">MULTI</span>
+          <span class="hud-value neon-lime" id="multiValue">1x</span>
+        </div>
+        <div class="hud-stat overdrive-stat">
+          <span class="hud-label" id="overdriveLabel">OVERDRIVE</span>
+          <div class="overdrive-bar">
+            <div class="overdrive-fill" id="overdriveFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <div class="hand-status-pill" id="trackingPill" title="Current input status">
+          <span class="status-dot" id="trackingDot"></span>
+          <span id="trackingLabel">KEYBOARD &amp; MOUSE</span>
+        </div>
+        <button class="cyber-btn small primary" id="btnHudWebcam" title="Start or Stop Webcam Tracking">
+          📷 START WEBCAM
+        </button>
+        <button class="cyber-btn small hidden" id="btnCamBg" title="Toggle Cyber-Cam Mirrored Backdrop (C)">
+          <span>CAM BG</span> <kbd>C</kbd>
+        </button>
+        <button class="cyber-btn small" id="btnXray" title="Toggle Tech X-Ray Telemetry (T)">
+          <span>X-RAY</span> <kbd>T</kbd>
+        </button>
+        <button class="cyber-btn small" id="btnPause" title="Pause / Menu (Esc)">
+          <span>MENU</span> <kbd>ESC</kbd>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live 4-Stem Mix Strip (Bottom Left during gameplay) -->
+    <aside class="stem-mixer-hud hidden" id="stemMixerHud">
+      <div class="stem-chip" data-lane="0">
+        <span class="stem-led"></span>
+        <span class="stem-name">DRUMS</span>
+        <div class="stem-meter"><div class="stem-meter-fill" id="stemMeter0"></div></div>
+      </div>
+      <div class="stem-chip" data-lane="1">
+        <span class="stem-led"></span>
+        <span class="stem-name">BASS</span>
+        <div class="stem-meter"><div class="stem-meter-fill" id="stemMeter1"></div></div>
+      </div>
+      <div class="stem-chip" data-lane="2">
+        <span class="stem-led"></span>
+        <span class="stem-name">KEYS</span>
+        <div class="stem-meter"><div class="stem-meter-fill" id="stemMeter2"></div></div>
+      </div>
+      <div class="stem-chip" data-lane="3">
+        <span class="stem-led"></span>
+        <span class="stem-name">LEAD</span>
+        <div class="stem-meter"><div class="stem-meter-fill" id="stemMeter3"></div></div>
+      </div>
+    </aside>
+
+    <!-- Laptop Simulator Control Dock (visible when no physical Leap camera is connected) -->
+    <aside class="sim-dock" id="simDock">
+      <div class="sim-dock-title">💻 LAPTOP SIMULATOR</div>
+      <div class="sim-dock-btns">
+        <button class="sim-btn active" id="simToggleLeft" title="Simulate Left Hand over camera (1)">L-HAND <kbd>1</kbd></button>
+        <button class="sim-btn active" id="simToggleRight" title="Simulate Right Hand over camera (2)">R-HAND <kbd>2</kbd></button>
+        <button class="sim-btn" id="simToggleWave" title="Simulate waving both hands over sensor (W)">WAVE <kbd>W</kbd></button>
+        <button class="sim-btn" id="simToggleAuto" title="Toggle AI Demo Hands (A)">AI PLAY <kbd>A</kbd></button>
+      </div>
+    </aside>
+
+    <!-- TECH X-RAY OVERLAY (Educational Telemetry Panel) -->
+    <aside class="xray-panel hidden" id="xrayPanel">
+      <div class="xray-header">
+        <span class="xray-title">⚡ TECH X-RAY // LIVE TELEMETRY</span>
+        <span class="xray-fps" id="xrayFps">60 FPS</span>
+      </div>
+      <div class="xray-grid">
+        <div class="xray-block">
+          <div class="xray-label">INPUT PIPELINE</div>
+          <div class="xray-mono" id="xraySource">SIMULATOR (MOUSE + KEYS)</div>
+          <div class="xray-sub" id="xrayWsState">Bridge ws://127.0.0.1:8765 — Searching…</div>
+        </div>
+        <div class="xray-block">
+          <div class="xray-label">LEFT HAND (21 JOINTS)</div>
+          <div class="xray-mono neon-cyan" id="xrayLeftHand">NOT DETECTED</div>
+        </div>
+        <div class="xray-block">
+          <div class="xray-label">RIGHT HAND (21 JOINTS)</div>
+          <div class="xray-mono neon-lime" id="xrayRightHand">NOT DETECTED</div>
+        </div>
+        <div class="xray-block">
+          <div class="xray-label">LAST HIT TIMING DELTA</div>
+          <div class="xray-mono" id="xrayTiming">0 ms (ON BEAT)</div>
+          <div class="timing-bar">
+            <div class="timing-center"></div>
+            <div class="timing-marker" id="xrayTimingMarker"></div>
+          </div>
+        </div>
+        <div class="xray-block full">
+          <div class="xray-label">LIVE FFT AUDIO SPECTRUM (WEB AUDIO API)</div>
+          <canvas id="xraySpectrumCanvas" width="320" height="56"></canvas>
+        </div>
+      </div>
+    </aside>
+
+    <!-- INITIAL STARTUP CHOICE POPUP (Enable Webcam vs Keyboard & Mouse Only) -->
+    <section class="modal-overlay startup-overlay" id="startupOverlay">
+      <div class="cyber-modal startup-modal">
+        <div class="eyebrow">2-HAND &amp; 4-HAND MOTION RHYTHM ARENA</div>
+        <h2 class="startup-title">NEON<span>PULSE 2</span></h2>
+        <p class="startup-subtitle">
+          Choose how you want to play. You can switch your webcam on or off anytime — and keyboard controls (<kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd>) always work!
+        </p>
+
+        <div class="startup-actions">
+          <button class="cyber-btn launch-btn startup-cam-btn" id="btnStartupWebcam" type="button">
+            📷 ENABLE WEBCAM
+          </button>
+          <button class="cyber-btn startup-kb-btn" id="btnStartupKeyboard" type="button">
+            ⌨️ KEYBOARD &amp; MOUSE ONLY
+          </button>
+        </div>
+        <div class="startup-status" id="startupStatus"></div>
+      </div>
+    </section>
+
+    <!-- START / SONG SELECT / STEM LOADER OVERLAY -->
+    <section class="modal-overlay hidden" id="menuOverlay">
+      <div class="cyber-modal">
+        <div class="modal-header">
+          <div>
+            <div class="eyebrow">MOTION RHYTHM ARENA // 1P OR 2P CO-OP</div>
+            <h2 class="modal-title">NEON<span>PULSE 2</span></h2>
+          </div>
+          <div class="hand-ready-badges">
+            <div class="ready-badge" id="badgeLeftHand">LEFT HAND: IDLE</div>
+            <div class="ready-badge" id="badgeRightHand">RIGHT HAND: IDLE</div>
+            <div class="ready-badge hidden" id="badgeP2LeftHand">P2 LEFT: IDLE</div>
+            <div class="ready-badge hidden" id="badgeP2RightHand">P2 RIGHT: IDLE</div>
+          </div>
+        </div>
+
+        <div class="modal-columns">
+          <!-- LEFT COLUMN: Song Selection & Custom 4-Stem Loader -->
+          <div class="modal-col">
+            <h3 class="section-heading">1. SELECT TRACK OR LOAD 4 STEMS</h3>
+
+            <div class="song-list-wrap" id="songListWrap">
+              <div class="song-list" id="songList">
+                <!-- Populated dynamically from built-in tracks + custom loaded tracks -->
+              </div>
+              <div class="song-list-fade" aria-hidden="true"></div>
+            </div>
+
+            <!-- Collapsible Drag & Drop 4-Stem / MP3 Drawer -->
+            <div class="dropzone-drawer" id="dropzoneDrawer">
+              <button class="dropzone-drawer-bar" id="dropzoneDrawerToggle" type="button" aria-expanded="true">
+                <span class="drawer-bar-label">🎛️ ADD MP3 / 4-STEM TRACK</span>
+                <span class="drawer-bar-right">
+                  <span class="drawer-bar-hint" id="drawerBarHint">DROP OR BROWSE</span>
+                  <span class="drawer-chevron" aria-hidden="true">▾</span>
+                </span>
+              </button>
+
+              <div class="dropzone-drawer-body">
+                <div class="stem-dropzone" id="stemDropzone">
+                  <div class="dropzone-icon">🎛️</div>
+                  <div class="dropzone-title">DROP 4 AUDIO STEMS OR ANY MP3/WAV</div>
+                  <div class="dropzone-sub">
+                    Works great with <strong>Demucs 4-stem exports</strong> (<code>drums</code>, <code>bass</code>, <code>other/keys</code>, <code>vocals/lead</code>) or a single MP3 — automatically saved to <code>songs/</code>!
+                  </div>
+                  <div class="dropzone-actions">
+                    <label class="cyber-btn small primary" for="stemFilesInput">CHOOSE 4 STEMS / MP3</label>
+                    <input type="file" id="stemFilesInput" accept="audio/*" multiple hidden />
+                  </div>
+                </div>
+              </div>
+
+              <div class="dropzone-status" id="dropzoneStatus"></div>
+            </div>
+
+            <!-- Custom 4-Stem Slot Preview (shown when custom files loaded) -->
+            <div class="stem-slots hidden" id="stemSlots">
+              <div class="stem-slot"><span>DRUMS</span><strong id="slotDrums">—</strong></div>
+              <div class="stem-slot"><span>BASS</span><strong id="slotBass">—</strong></div>
+              <div class="stem-slot"><span>KEYS</span><strong id="slotKeys">—</strong></div>
+              <div class="stem-slot"><span>LEAD</span><strong id="slotLead">—</strong></div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Tracking Mode, Difficulty & Bass Balance -->
+          <div class="modal-col">
+            <h3 class="section-heading">2. DIFFICULTY &amp; PLAYERS</h3>
+
+            <div class="segmented-control two-col" id="difficultyPicker">
+              <button class="seg-btn active" data-diff="normal">NORMAL</button>
+              <button class="seg-btn" data-diff="hard">HARD</button>
+            </div>
+            <p class="setting-hint" id="diffHint">Smooth arcade groove with generous timing windows</p>
+
+            <div class="toggle-list">
+              <label class="cyber-toggle">
+                <input type="checkbox" id="toggleTwoPlayer" />
+                <span class="toggle-slider"></span>
+                <span class="toggle-text">
+                  <strong>2 Player Mode (4 Lanes / 4 Hands)</strong>
+                  <small>Player 1 controls Left 2 lanes (Drums &amp; Bass), Player 2 controls Right 2 lanes (Keys &amp; Lead)</small>
+                </span>
+              </label>
+
+              <label class="cyber-toggle">
+                <input type="checkbox" id="toggleStemDuck" checked />
+                <span class="toggle-slider"></span>
+                <span class="toggle-text">
+                  <strong>4-Stem Miss Ducking</strong>
+                  <small>Missing a note fades that instrument briefly until you catch the next beat</small>
+                </span>
+              </label>
+            </div>
+
+            <h3 class="section-heading">3. WEBCAM &amp; LANE SPACING</h3>
+
+            <div class="webcam-bar">
+              <button class="cyber-btn small primary" id="btnBrowserCam" type="button">
+                📷 START WEBCAM
+              </button>
+              <span class="webcam-status-text" id="webcamStatusText">
+                Webcam off — Keyboard &amp; Mouse active
+              </span>
+            </div>
+
+            <div class="spacing-control">
+              <div class="spacing-header">
+                <label for="laneSpacingSlider">LANE SPACING (HAND SIZE)</label>
+                <span class="spacing-readout" id="laneSpacingReadout">STANDARD • 26 cm (~13.0 cm/lane)</span>
+              </div>
+              <input type="range" class="cyber-range" id="laneSpacingSlider" min="0.85" max="1.65" step="0.05" value="1.15" />
+              <div class="spacing-scale">
+                <span>COMPACT</span>
+                <span>STANDARD</span>
+                <span>WIDE / XL</span>
+              </div>
+            </div>
+
+            <div class="controls-card">
+              <div class="controls-row">
+                <span class="tag cyan">WEBCAM</span>
+                <span>Hold hands up in view of your webcam and <strong>chop downward on the beat</strong> (lift slightly between hits). Keep hand in lane for Hold Beams!</span>
+              </div>
+              <div class="controls-row">
+                <span class="tag magenta">KEYBOARD</span>
+                <span><kbd>D</kbd> <kbd>F</kbd> (Left / P1) and <kbd>J</kbd> <kbd>K</kbd> (Right / P2) <strong>always work</strong> — even while webcam is on!</span>
+              </div>
+            </div>
+
+            <button class="cyber-btn launch-btn" id="btnStartGame">
+              ⚡ LAUNCH TRACK
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS OVERLAY -->
+    <section class="modal-overlay hidden" id="resultsOverlay">
+      <div class="cyber-modal results-modal">
+        <div class="eyebrow">TRACK COMPLETE // NEURAL SYNC REPORT</div>
+        <h2 class="results-rank" id="resultsRank">S</h2>
+        <div class="results-song" id="resultsSong">NEON OVERDRIVE</div>
+
+        <div class="results-grid">
+          <div class="result-card">
+            <span>FINAL SCORE</span>
+            <strong id="resScore">0</strong>
+          </div>
+          <div class="result-card">
+            <span>MAX COMBO</span>
+            <strong class="neon-cyan" id="resCombo">0x</strong>
+          </div>
+          <div class="result-card">
+            <span>ACCURACY</span>
+            <strong class="neon-lime" id="resAccuracy">100%</strong>
+          </div>
+          <div class="result-card">
+            <span>PERFECT / GOOD / MISS</span>
+            <strong id="resBreakdown">0 / 0 / 0</strong>
+          </div>
+        </div>
+
+        <div class="results-actions">
+          <button class="cyber-btn primary" id="btnReplay">↻ PLAY AGAIN</button>
+          <button class="cyber-btn" id="btnBackToMenu">☰ TRACK SELECT</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

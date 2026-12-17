@@ -1,0 +1,9 @@
+.venv/
+.venv-webcam/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+songs/
+.app-profile/
+.neon_pulse_*.log

@@ -1,0 +1,4 @@
+websockets>=12.0
+opencv-python>=4.9.0
+mediapipe>=0.10.14
+cvzone>=1.6.1

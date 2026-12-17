@@ -1,0 +1,17 @@
+{
+  "name": "NEONPULSE 2",
+  "short_name": "NEONPULSE 2",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070614",
+  "theme_color": "#070614",
+  "icons": [
+    {
+      "src": "./assets/neon_pulse.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
